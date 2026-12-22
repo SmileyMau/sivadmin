@@ -13,16 +13,23 @@ class UserController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'user' =>['required', 'string'],
-            'password' =>['required', 'string']
+            'user' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
-       
-        if(Auth::attempt($credentials)){
-            //dd('pes');
+
+        if (Auth::attempt($credentials)) {
+            if (strtoupper(trim((string) Auth::user()->status)) === 'N') {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->with('error', 'Tu usuario está inactivo y no puede iniciar sesión.');
+            }
+
             $request->session()->regenerate();
             return redirect('/');
-        }else {
-            return back()->with('error','El usuario y contraseña sin incorrectos');
+        } else {
+            return back()->with('error', 'El usuario y contraseña son incorrectos');
         }
     }
 
